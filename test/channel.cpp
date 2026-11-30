@@ -1316,6 +1316,40 @@ void send_after_close()
   BOOST_ASIO_CHECK(ec2 == boost::asio::channel_errc::channel_closed);
 }
 
+void error_code_try_send_n()
+{
+  io_context ctx;
+
+  channel<void(boost::system::error_code)> ch1(ctx, 8);
+
+  std::size_t n1 = ch1.try_send_n(2, boost::system::error_code());
+  BOOST_ASIO_CHECK(n1 == 2);
+
+  std::size_t n2 = ch1.try_send_n(3, boost::asio::error::eof);
+  BOOST_ASIO_CHECK(n2 == 3);
+
+  std::size_t n3 = ch1.try_send_n(4, boost::asio::error::eof);
+  BOOST_ASIO_CHECK(n3 == 3);
+
+  for (int i = 0; i < 8; ++i)
+  {
+    boost::system::error_code ec1 = boost::asio::error::would_block;
+    bool b1 = ch1.try_receive(
+        [&](boost::system::error_code ec)
+        {
+          ec1 = ec;
+        });
+
+    BOOST_ASIO_CHECK(b1);
+    if (i < 2)
+      BOOST_ASIO_CHECK(!ec1);
+    else
+      BOOST_ASIO_CHECK(ec1 == boost::asio::error::eof);
+  }
+
+  BOOST_ASIO_CHECK(!ch1.can_receive());
+}
+
 struct int_or_string_handler
 {
   boost::system::error_code* ec_;
@@ -1710,6 +1744,7 @@ BOOST_ASIO_TEST_SUITE
   BOOST_ASIO_TEST_CASE(unbuffered_drain_after_close)
   BOOST_ASIO_TEST_CASE(buffered_drain_after_close)
   BOOST_ASIO_TEST_CASE(send_after_close)
+  BOOST_ASIO_TEST_CASE(error_code_try_send_n)
   BOOST_ASIO_COMPILE_TEST_CASE(channel_move_test)
   BOOST_ASIO_TEST_CASE(multi_signature_try_send)
   BOOST_ASIO_TEST_CASE(multi_signature_try_send_first_match_wins)
