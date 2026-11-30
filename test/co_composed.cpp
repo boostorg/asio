@@ -30,6 +30,7 @@
 #include <boost/asio/detached.hpp>
 #include <boost/asio/io_context.hpp>
 #include <boost/asio/post.hpp>
+#include <utility>
 
 template <typename CompletionToken>
 auto async_throw(CompletionToken&& token)
@@ -60,6 +61,102 @@ void test_throw_first()
   catch (int)
   {
   }
+}
+
+struct frame_tracker
+{
+  explicit frame_tracker(int& count)
+    : count_(&count)
+  {
+    ++*count_;
+  }
+
+  frame_tracker(const frame_tracker& other)
+    : count_(other.count_)
+  {
+    ++*count_;
+  }
+
+  frame_tracker(frame_tracker&& other) noexcept
+    : count_(std::exchange(other.count_, nullptr))
+  {
+  }
+
+  ~frame_tracker()
+  {
+    if (count_)
+      --*count_;
+  }
+
+  int* count_;
+};
+
+template <typename CompletionToken>
+auto throw_first_with_tracker(frame_tracker tracker, CompletionToken&& token)
+{
+  return boost::asio::async_initiate<CompletionToken, void()>(
+      boost::asio::co_composed(
+        [](auto state, frame_tracker) -> void
+        {
+          throw 42;
+          co_yield state.complete();
+        }), token, tracker);
+}
+
+void throw_first_with_tracker_no_signatures(frame_tracker tracker)
+{
+  boost::asio::async_initiate(
+      boost::asio::co_composed(
+        [](auto, frame_tracker) -> void
+        {
+          throw 42;
+          co_return;
+        }), boost::asio::detached, tracker);
+}
+
+void test_throw_first_destroys_frame()
+{
+  int count = 0;
+
+  try
+  {
+    throw_first_with_tracker(frame_tracker(count), boost::asio::detached);
+    BOOST_ASIO_CHECK(0);
+  }
+  catch (int)
+  {
+  }
+
+  BOOST_ASIO_CHECK(count == 0);
+
+  try
+  {
+    throw_first_with_tracker_no_signatures(frame_tracker(count));
+    BOOST_ASIO_CHECK(0);
+  }
+  catch (int)
+  {
+  }
+
+  BOOST_ASIO_CHECK(count == 0);
+}
+
+template <typename CompletionToken>
+auto complete_first(CompletionToken&& token)
+{
+  return boost::asio::async_initiate<CompletionToken, void()>(
+      boost::asio::co_composed<void()>(
+        [](auto state) -> void
+        {
+          co_return state.complete();
+        }), token);
+}
+
+void test_complete_first()
+{
+  bool called = false;
+  complete_first([&]{ called = true; });
+  BOOST_ASIO_CHECK(called);
 }
 
 template <typename CompletionToken>
@@ -539,6 +636,8 @@ BOOST_ASIO_TEST_SUITE
 (
   "co_composed",
   BOOST_ASIO_TEST_CASE(test_throw_first)
+  BOOST_ASIO_TEST_CASE(test_throw_first_destroys_frame)
+  BOOST_ASIO_TEST_CASE(test_complete_first)
   BOOST_ASIO_TEST_CASE(test_throw_after_await)
   BOOST_ASIO_TEST_CASE(test_throw_in_first_suspend)
   BOOST_ASIO_TEST_CASE(test_throw_in_suspend_after_await)
