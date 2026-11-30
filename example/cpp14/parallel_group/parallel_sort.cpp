@@ -9,7 +9,6 @@
 //
 
 #include <boost/asio.hpp>
-#include <boost/thread/thread.hpp>
 #include <boost/asio/experimental/parallel_group.hpp>
 #include <algorithm>
 #include <chrono>
