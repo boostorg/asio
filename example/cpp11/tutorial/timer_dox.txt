@@ -340,7 +340,7 @@ object.
 \until {
 
 When initiating the asynchronous operations, each completion handler is "bound"
-to an boost::asio::strand<boost::asio::io_context::executor_type> object. The
+to a boost::asio::strand<boost::asio::io_context::executor_type> object. The
 boost::asio::bind_executor() function returns a new handler that automatically
 dispatches its contained handler through the boost::asio::strand object. By
 binding the handlers to the same boost::asio::strand, we are ensuring that they

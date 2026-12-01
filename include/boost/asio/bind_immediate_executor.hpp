@@ -149,7 +149,7 @@ struct immediate_executor_binder_argument_type<R(&)(A1, A2)>
 
 } // namespace detail
 
-/// A call wrapper type to bind a immediate executor of type @c Executor
+/// A call wrapper type to bind an immediate executor of type @c Executor
 /// to an object of type @c T.
 /**
  * @sa @ref overview_associators "Associators",
@@ -171,7 +171,7 @@ public:
   typedef Executor immediate_executor_type;
 
 #if defined(GENERATING_DOCUMENTATION)
-  /// The return type if a function.
+  /// The return type of a function.
   /**
    * The type of @c result_type is based on the type @c T of the wrapper's
    * target object:
@@ -192,7 +192,7 @@ public:
    * target object:
    *
    * @li if @c T is a pointer to a function type accepting a single argument,
-   * @c argument_type is a synonym for the return type of @c T;
+   * @c argument_type is a synonym for the type of that argument;
    *
    * @li if @c T is a class type with a member type @c argument_type, then @c
    * argument_type is a synonym for @c T::argument_type;
@@ -207,7 +207,7 @@ public:
    * wrapper's target object:
    *
    * @li if @c T is a pointer to a function type accepting two arguments, @c
-   * first_argument_type is a synonym for the return type of @c T;
+   * first_argument_type is a synonym for the type of the first argument;
    *
    * @li if @c T is a class type with a member type @c first_argument_type,
    * then @c first_argument_type is a synonym for @c T::first_argument_type;
@@ -222,7 +222,7 @@ public:
    * wrapper's target object:
    *
    * @li if @c T is a pointer to a function type accepting two arguments, @c
-   * second_argument_type is a synonym for the return type of @c T;
+   * second_argument_type is a synonym for the type of the second argument;
    *
    * @li if @c T is a class type with a member type @c first_argument_type,
    * then @c second_argument_type is a synonym for @c T::second_argument_type;
@@ -232,7 +232,7 @@ public:
   typedef see_below second_argument_type;
 #endif // defined(GENERATING_DOCUMENTATION)
 
-  /// Construct a immediate executor wrapper for the specified object.
+  /// Construct an immediate executor wrapper for the specified object.
   /**
    * This constructor is only valid if the type @c T is constructible from type
    * @c U.
@@ -419,7 +419,7 @@ bind_immediate_executor(const Executor& ex)
   return partial_immediate_executor_binder<Executor>(ex);
 }
 
-/// Associate an object of type @c T with a immediate executor of type
+/// Associate an object of type @c T with an immediate executor of type
 /// @c Executor.
 template <typename Executor, typename T>
 BOOST_ASIO_NODISCARD inline immediate_executor_binder<decay_t<T>, Executor>

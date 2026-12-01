@@ -379,7 +379,7 @@ public:
   }
 };
 
-/// Encapsulates a deferred asynchronous operation thas has multiple completion
+/// Encapsulates a deferred asynchronous operation that has multiple completion
 /// signatures.
 template <typename... Signatures, typename Initiation, typename... InitArgs>
 class BOOST_ASIO_NODISCARD deferred_async_operation<
@@ -518,7 +518,7 @@ public:
   {
   }
 
-  /// Invoke the conditional branch bsaed on the stored value.
+  /// Invoke the conditional branch based on the stored value.
   template <typename... Args>
   auto operator()(Args&&... args) &&
     -> decltype(static_cast<OnTrue&&>(on_true_)(static_cast<Args&&>(args)...))

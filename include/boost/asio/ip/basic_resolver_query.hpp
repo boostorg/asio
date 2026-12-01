@@ -27,7 +27,7 @@ namespace asio {
 BOOST_ASIO_INLINE_NAMESPACE_BEGIN
 namespace ip {
 
-/// An query to be passed to a resolver.
+/// A query to be passed to a resolver.
 /**
  * The boost::asio::ip::basic_resolver_query class template describes a query
  * that can be passed to a resolver.
