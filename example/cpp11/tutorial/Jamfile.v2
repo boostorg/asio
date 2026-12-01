@@ -45,6 +45,9 @@ exe timer4 : timer4.obj ;
 obj timer5.obj : timer5/timer.cpp ;
 exe timer5 : timer5.obj ;
 
+obj timer6.obj : timer6/timer.cpp ;
+exe timer6 : timer6.obj ;
+
 obj daytime1_client.obj : daytime1/client.cpp ;
 exe daytime1_client : daytime1_client.obj ;
 
