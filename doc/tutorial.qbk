@@ -610,7 +610,7 @@ The
   ``''''''``      count_(0)
   ``''''''``  {
 
-When initiating the asynchronous operations, each completion handler is "bound" to an boost::asio::strand<boost::asio::io\_context::executor\_type> object. The boost::asio::bind\_executor() function returns a new handler that automatically dispatches its contained handler through the 
+When initiating the asynchronous operations, each completion handler is "bound" to a boost::asio::strand<boost::asio::io\_context::executor\_type> object. The boost::asio::bind\_executor() function returns a new handler that automatically dispatches its contained handler through the 
 [link boost_asio.reference.strand strand] object. By binding the handlers to the same 
 [link boost_asio.reference.strand strand], we are ensuring that they cannot execute concurrently.
 
