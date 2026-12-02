@@ -120,7 +120,7 @@ struct parallel_group_has_iterator_typedef
 } // namespace detail
 
 /// Type trait used to determine whether a type is a range of asynchronous
-/// operations that can be used with with @c make_parallel_group.
+/// operations that can be used with @c make_parallel_group.
 template <typename T>
 struct is_async_operation_range
 {

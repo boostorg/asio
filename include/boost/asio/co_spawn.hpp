@@ -48,7 +48,7 @@ struct awaitable_signature<awaitable<void, Executor>>
 
 } // namespace detail
 
-/// Spawn a new coroutined-based thread of execution.
+/// Spawn a new coroutine-based thread of execution.
 /**
  * @param ex The executor that will be used to schedule the new thread of
  * execution.
@@ -120,7 +120,7 @@ co_spawn(const Executor& ex, awaitable<T, AwaitableExecutor> a,
         && is_convertible<Executor, AwaitableExecutor>::value
     > = 0);
 
-/// Spawn a new coroutined-based thread of execution.
+/// Spawn a new coroutine-based thread of execution.
 /**
  * @param ex The executor that will be used to schedule the new thread of
  * execution.
@@ -184,7 +184,7 @@ co_spawn(const Executor& ex, awaitable<void, AwaitableExecutor> a,
         && is_convertible<Executor, AwaitableExecutor>::value
     > = 0);
 
-/// Spawn a new coroutined-based thread of execution.
+/// Spawn a new coroutine-based thread of execution.
 /**
  * @param ctx An execution context that will provide the executor to be used to
  * schedule the new thread of execution.
@@ -259,7 +259,7 @@ co_spawn(ExecutionContext& ctx, awaitable<T, AwaitableExecutor> a,
           AwaitableExecutor>::value
     > = 0);
 
-/// Spawn a new coroutined-based thread of execution.
+/// Spawn a new coroutine-based thread of execution.
 /**
  * @param ctx An execution context that will provide the executor to be used to
  * schedule the new thread of execution.
@@ -326,7 +326,7 @@ co_spawn(ExecutionContext& ctx, awaitable<void, AwaitableExecutor> a,
           AwaitableExecutor>::value
     > = 0);
 
-/// Spawn a new coroutined-based thread of execution.
+/// Spawn a new coroutine-based thread of execution.
 /**
  * @param ex The executor that will be used to schedule the new thread of
  * execution.
@@ -419,7 +419,7 @@ co_spawn(const Executor& ex, F&& f,
       is_executor<Executor>::value || execution::is_executor<Executor>::value
     > = 0);
 
-/// Spawn a new coroutined-based thread of execution.
+/// Spawn a new coroutine-based thread of execution.
 /**
  * @param ctx An execution context that will provide the executor to be used to
  * schedule the new thread of execution.

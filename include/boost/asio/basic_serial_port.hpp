@@ -416,7 +416,7 @@ public:
    *
    * @param device The platform-specific device name.
    *
-   * @param ec Set the indicate what error occurred, if any.
+   * @param ec Set to indicate what error occurred, if any.
    */
   BOOST_ASIO_SYNC_OP_VOID open(const std::string& device,
       boost::system::error_code& ec)

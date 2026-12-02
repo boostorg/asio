@@ -139,7 +139,7 @@ public:
    * @code boost::asio::cancellation_type_t in_filter(
    *     boost::asio::cancellation_type_t); @endcode
    *
-   * @param out_filter A function object that is used to transform outcoming
+   * @param out_filter A function object that is used to transform outgoing
    * cancellation signals as they are relayed to the child slot. This function
    * object must have the signature:
    * @code boost::asio::cancellation_type_t out_filter(

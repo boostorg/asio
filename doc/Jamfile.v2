@@ -45,7 +45,7 @@ local example-names = cpp11/allocation cpp11/buffers cpp11/chat cpp11/deferred
   cpp11/type_erasure cpp11/windows cpp14/deferred cpp14/echo cpp14/executors
   cpp14/iostreams cpp14/operations cpp14/parallel_group cpp17/coroutines_ts
   cpp20/channels cpp20/coroutines cpp20/eager cpp20/invocation cpp20/operations
-  cpp20/type_erasure ;
+  cpp20/services cpp20/type_erasure ;
 
 for local l in $(example-names)
 {

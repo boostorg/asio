@@ -19,6 +19,7 @@
 // Test that header file is self-contained.
 #include <boost/asio/ip/tcp.hpp>
 
+#include <chrono>
 #include <cstring>
 #include <functional>
 #include <boost/asio/any_io_executor.hpp>
@@ -1414,6 +1415,148 @@ void test()
 
 //------------------------------------------------------------------------------
 
+// ip_tcp_socket_after_error_runtime test
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// The following test checks that repeated asynchronous operations on an
+// ip::tcp::socket continue to complete after the connection has failed or
+// reached end of file.
+
+namespace ip_tcp_socket_after_error_runtime {
+
+const int num_operations = 10;
+
+template <typename ConstBufferSequence>
+void handle_write(const boost::system::error_code& /*err*/,
+    size_t /*bytes_transferred*/, boost::asio::ip::tcp::socket* socket,
+    const ConstBufferSequence& buffers, int* count)
+{
+  namespace bindns = std;
+  using bindns::placeholders::_1;
+  using bindns::placeholders::_2;
+
+  if (++*count < num_operations)
+  {
+    socket->async_write_some(buffers,
+        bindns::bind(handle_write<ConstBufferSequence>,
+          _1, _2, socket, buffers, count));
+  }
+}
+
+template <typename MutableBufferSequence>
+void handle_read(const boost::system::error_code& err,
+    size_t /*bytes_transferred*/, boost::asio::ip::tcp::socket* socket,
+    const MutableBufferSequence& buffers, int* count)
+{
+  namespace bindns = std;
+  using bindns::placeholders::_1;
+  using bindns::placeholders::_2;
+
+  BOOST_ASIO_CHECK(!!err);
+
+  if (++*count < num_operations)
+  {
+    socket->async_read_some(buffers,
+        bindns::bind(handle_read<MutableBufferSequence>,
+          _1, _2, socket, buffers, count));
+  }
+}
+
+template <typename ConstBufferSequence>
+void test_write(const ConstBufferSequence& buffers)
+{
+  using namespace boost::asio;
+  namespace ip = boost::asio::ip;
+
+  namespace bindns = std;
+  using bindns::placeholders::_1;
+  using bindns::placeholders::_2;
+
+  io_context ioc;
+
+  ip::tcp::acceptor acceptor(ioc, ip::tcp::endpoint(ip::tcp::v4(), 0));
+  ip::tcp::endpoint server_endpoint = acceptor.local_endpoint();
+  server_endpoint.address(ip::address_v4::loopback());
+
+  ip::tcp::socket client_side_socket(ioc);
+  ip::tcp::socket server_side_socket(ioc);
+
+  client_side_socket.connect(server_endpoint);
+  acceptor.accept(server_side_socket);
+  client_side_socket.close();
+
+  int count = 0;
+  server_side_socket.async_write_some(buffers,
+      bindns::bind(handle_write<ConstBufferSequence>,
+        _1, _2, &server_side_socket, buffers, &count));
+
+  ioc.run_for(std::chrono::seconds(5));
+  BOOST_ASIO_CHECK(count == num_operations);
+}
+
+template <typename MutableBufferSequence>
+void test_read(const MutableBufferSequence& buffers, bool reset)
+{
+  using namespace boost::asio;
+  namespace ip = boost::asio::ip;
+
+  namespace bindns = std;
+  using bindns::placeholders::_1;
+  using bindns::placeholders::_2;
+
+  io_context ioc;
+
+  ip::tcp::acceptor acceptor(ioc, ip::tcp::endpoint(ip::tcp::v4(), 0));
+  ip::tcp::endpoint server_endpoint = acceptor.local_endpoint();
+  server_endpoint.address(ip::address_v4::loopback());
+
+  ip::tcp::socket client_side_socket(ioc);
+  ip::tcp::socket server_side_socket(ioc);
+
+  client_side_socket.connect(server_endpoint);
+  acceptor.accept(server_side_socket);
+  if (reset)
+    client_side_socket.set_option(socket_base::linger(true, 0));
+  client_side_socket.close();
+
+  int count = 0;
+  server_side_socket.async_read_some(buffers,
+      bindns::bind(handle_read<MutableBufferSequence>,
+        _1, _2, &server_side_socket, buffers, &count));
+
+  ioc.run_for(std::chrono::seconds(5));
+  BOOST_ASIO_CHECK(count == num_operations);
+}
+
+void test()
+{
+#if defined(BOOST_ASIO_HAS_BOOST_ARRAY)
+  using boost::array;
+#else // defined(BOOST_ASIO_HAS_BOOST_ARRAY)
+  using std::array;
+#endif // defined(BOOST_ASIO_HAS_BOOST_ARRAY)
+
+  static const char write_data[] = "0123456789";
+  static char read_data[2][16];
+
+  test_write(boost::asio::buffer(write_data));
+
+  array<boost::asio::const_buffer, 2> const_buffers = {{
+    boost::asio::buffer(write_data, 5), boost::asio::buffer(write_data + 5, 5) }};
+  test_write(const_buffers);
+
+  test_read(boost::asio::buffer(read_data[0]), false);
+  test_read(boost::asio::buffer(read_data[0]), true);
+
+  array<boost::asio::mutable_buffer, 2> mutable_buffers = {{
+    boost::asio::buffer(read_data[0]), boost::asio::buffer(read_data[1]) }};
+  test_read(mutable_buffers, false);
+  test_read(mutable_buffers, true);
+}
+
+} // namespace ip_tcp_socket_after_error_runtime
+
+//------------------------------------------------------------------------------
+
 // ip_tcp_cancellation_runtime test
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // The following test checks the runtime operation of per-operation
@@ -1578,6 +1721,7 @@ BOOST_ASIO_TEST_SUITE
   BOOST_ASIO_TEST_CASE(ip_tcp_socket_runtime::test)
   BOOST_ASIO_TEST_CASE(ip_tcp_socket_async_wait_runtime::test)
   BOOST_ASIO_TEST_CASE(ip_tcp_socket_immediate_runtime::test)
+  BOOST_ASIO_TEST_CASE(ip_tcp_socket_after_error_runtime::test)
   BOOST_ASIO_TEST_CASE(ip_tcp_cancellation_runtime::test)
   BOOST_ASIO_COMPILE_TEST_CASE(ip_tcp_acceptor_compile::test)
   BOOST_ASIO_TEST_CASE(ip_tcp_acceptor_runtime::test)
